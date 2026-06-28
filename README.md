@@ -2,7 +2,7 @@
 
 A local-first orchestration system for software architecture decisions.
 
-The goal is to turn a project/problem statement into a structured design review: multiple strong software-engineering agents propose solutions, critique each other, preserve useful disagreement, and produce an HTML decision report for the project owner.
+The goal is to turn a project/problem statement into a structured design review: multiple strong software-engineering agents propose solutions, critique each other, preserve useful disagreement, and produce a decision artifact for the project owner.
 
 This project is inspired by Karpathy's `llm-council`, but narrowed for software engineering work rather than generic answer aggregation.
 
@@ -13,7 +13,7 @@ This project is inspired by Karpathy's `llm-council`, but narrowed for software 
 - Produce decision artifacts, not just chat transcripts.
 - Keep sessions local and portable.
 - Support owner pushback loops.
-- Add external model adapters later.
+- Keep the model boundary generic; real model execution is still opt-in future work.
 
 ## Council Roles
 
@@ -28,6 +28,11 @@ Council roles are senior engineering agents, not short personas. Each role defin
 The MVP intentionally uses these roles with a single model provider. Model diversity can come later after the role-driven workflow proves useful.
 
 ## Run The Chat Workspace
+
+Requirements:
+
+- Node.js 20+
+- No package install is required yet; the project currently uses Node built-ins only.
 
 ```bash
 npm run dev
@@ -47,11 +52,17 @@ The app also includes a pipeline explainer:
 http://127.0.0.1:4173/how-it-works.html
 ```
 
-Current chat runs stream dry-run progress only. They do not call the real model unless a future explicit real-run action is added and approved.
+Current chat runs stream dry-run progress only. They do not call a real model yet. The chat flow prepares local prompt packets and session artifacts; the live council execution path still needs to be implemented behind an explicit real-run action.
 
 ## Model Configuration
 
-Use generic model settings in `.env`:
+For future real model execution, copy the example env file and fill in local-only settings:
+
+```bash
+cp .env.example .env
+```
+
+Use generic model setting names:
 
 ```env
 AI_PROVIDER=openai
@@ -60,7 +71,9 @@ AI_MODEL=gpt-5.5
 COUNCIL_RUN_MODE=full
 ```
 
-The default local model client is a fake dry-run client for development and tests. Real API calls should be opt-in at action time.
+`.env` is ignored by Git and should stay local to each machine/account. The current app does not load `.env` automatically; if you wire the real runner before adding a dotenv-style loader, export these variables in your shell before running the app.
+
+The default model client remains a fake dry-run client for development and tests. The OpenAI-compatible adapter exists behind the generic model-client interface, but the chat UI does not call it yet.
 
 ## Prepare A Council Session
 
@@ -128,6 +141,19 @@ Council sessions are structured JSON artifacts. The current validator checks:
 The renderer validates a session before writing an HTML report.
 
 Prepared sessions are not complete decision artifacts yet. They are local workspaces for prompts, intermediate model outputs, and the eventual validated `session.json`.
+
+## Fresh Machine Notes
+
+After cloning on another machine:
+
+```bash
+git clone https://github.com/Steve-Jadav/engineering-council.git
+cd engineering-council
+npm test
+npm run dev
+```
+
+Create a new `.env` from `.env.example` only on machines where you want to experiment with real model calls. Do not commit `.env` or generated `data/sessions/*` output.
 
 ## Non-Goals
 

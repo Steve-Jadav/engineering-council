@@ -102,10 +102,21 @@ The browser app is served locally by `src/server/app.js`.
 npm run dev
 ```
 
-The first chat message creates a local session and independent first-round council prompts. Follow-up messages are stored as owner pushback and will become targeted rerun inputs once a live model adapter is connected to explicit real-run actions.
+The first chat message creates a local session and independent first-round council prompts. Follow-up messages are stored as owner pushback and will become targeted rerun inputs once live model execution is connected to explicit real-run actions.
 
 The chat endpoint currently streams dry-run progress through `/api/chat/stream`. This proves the user experience without making API calls.
 
 ## Model Clients
 
-Model clients use a generic `complete` interface. The fake client is the default for dry-run development and tests. The OpenAI adapter exists behind the same interface, but the app should not call it without explicit user approval at action time.
+Model clients use a generic `complete` interface. The fake client is the default for dry-run development and tests. The OpenAI-compatible adapter exists behind the same interface, but the app does not call it yet.
+
+Local model configuration should use generic environment variable names:
+
+```text
+AI_PROVIDER
+AI_API_KEY
+AI_MODEL
+COUNCIL_RUN_MODE
+```
+
+The checked-in `.env.example` documents those names. Real `.env` files and generated session output are local-only and ignored by Git.

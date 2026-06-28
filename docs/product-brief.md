@@ -6,7 +6,7 @@ Software architecture discussions with one model often converge too early, hide 
 
 ## Product
 
-Engineering Council is a local chat app/orchestrator that accepts an architecture problem conversationally, runs it through senior engineering roles, and produces a structured engineering design review.
+Engineering Council is a local chat app/orchestrator that accepts an architecture problem conversationally, prepares it for senior engineering roles, and is intended to produce a structured engineering design review once the real runner is connected.
 
 ## Primary User
 
@@ -21,7 +21,7 @@ A software engineer or technical founder who wants sharper architecture decision
 - Produce an actionable final architecture decision.
 - Let the owner push back and rerun targeted deliberation.
 
-## MVP
+## Current Scaffold
 
 - Local chat workspace.
 - Pipeline explainer page.
@@ -34,13 +34,19 @@ A software engineer or technical founder who wants sharper architecture decision
 - JSON session format.
 - Session validation.
 - Static HTML report renderer.
+
+## Near Term
+
 - Single-model, role-driven council runner.
+- Explicit real-run action with streamed progress.
+- Pushback rounds.
+- Final `session.json` assembly from model outputs.
+- Report rendering from chat-created sessions.
 
 ## Later
 
 - Additional provider adapters.
 - Model-specific role assignment.
-- Pushback rounds.
 - ADR export.
 - Mermaid architecture diagrams.
 - Repo context ingestion.
