@@ -4,8 +4,6 @@ A local-first orchestration system for software architecture decisions.
 
 The goal is to turn a project/problem statement into a structured design review: multiple strong software-engineering agents propose solutions, critique each other, preserve useful disagreement, and produce an HTML decision report for the project owner.
 
-This project is inspired by Karpathy's `llm-council`, but narrowed for software engineering work rather than generic answer aggregation.
-
 ## Current Direction
 
 - Use engineering roles first, model brands second.
