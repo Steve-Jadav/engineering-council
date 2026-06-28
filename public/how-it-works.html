@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How Engineering Council Works</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="diagram-page">
+      <nav class="page-nav">
+        <a href="/">Decision Chat</a>
+        <a href="/how-it-works.html" aria-current="page">How It Works</a>
+      </nav>
+
+      <section class="diagram-board" aria-label="Engineering Council architecture diagram">
+        <header class="diagram-header">
+          <div>
+            <p class="eyebrow">Architecture Pipeline</p>
+            <h1>How Engineering Council works</h1>
+          </div>
+          <p>The browser is only the interface. The local backend owns orchestration, model calls, progress streaming, and files on disk.</p>
+        </header>
+
+        <div class="system-map" aria-label="System architecture flow">
+          <article class="system-box step-1">
+            <span>1</span>
+            <p class="column-label">Browser UI</p>
+            <h2>Decision Chat</h2>
+            <p>User enters a problem or pushback.</p>
+          </article>
+          <div class="flow-note flow-1">POST <code>/api/chat/stream</code></div>
+          <article class="system-box orchestrator-box step-2">
+            <span>2</span>
+            <p class="column-label">Local Backend</p>
+            <h2>Chat Endpoint</h2>
+            <p>Creates or resumes a local session and starts progress streaming.</p>
+          </article>
+          <div class="flow-note flow-2">session context</div>
+          <article class="system-box step-3">
+            <span>3</span>
+            <p class="column-label">Local Backend</p>
+            <h2>Council Orchestrator</h2>
+            <p>Builds prompts, preserves independent proposals, and controls rounds.</p>
+          </article>
+          <div class="flow-note flow-3">role prompts</div>
+          <article class="system-box model-box step-4">
+            <span>4</span>
+            <p class="column-label">Execution Boundary</p>
+            <h2>Model Client</h2>
+            <p>Generic adapter. Real API calls only happen after approval.</p>
+          </article>
+          <div class="flow-note flow-4">structured outputs</div>
+          <article class="system-box artifact-box step-5">
+            <span>5</span>
+            <p class="column-label">Local Disk</p>
+            <h2>Artifacts</h2>
+            <p><code>conversation.json</code>, prompts, outputs, <code>session.json</code>, and <code>report.html</code>.</p>
+          </article>
+          <div class="flow-note flow-5">progress + report</div>
+          <article class="system-box step-6">
+            <span>6</span>
+            <p class="column-label">Browser UI</p>
+            <h2>Live Result</h2>
+            <p>Chat receives status events, chair response, and report links.</p>
+          </article>
+
+          <section class="rounds-panel">
+            <h2>Council rounds inside step 3</h2>
+            <ol>
+              <li>Frame the problem <code>1 call</code></li>
+              <li>Generate independent proposals <code>4 calls</code></li>
+              <li>Cross-critique proposals <code>4 calls</code></li>
+              <li>Chair synthesis <code>1 call</code></li>
+            </ol>
+          </section>
+        </div>
+      </section>
+
+      <section class="overview-grid">
+        <article class="workspace-section">
+          <p class="eyebrow">Default Mode</p>
+          <h2>Dry-run until approved</h2>
+          <p class="body-copy">
+            The app can prepare sessions, prompts, and progress events without spending tokens. A real run should
+            only happen after the user explicitly approves API usage.
+          </p>
+        </article>
+        <article class="workspace-section">
+          <p class="eyebrow">Expected Full Run</p>
+          <h2>10 LLM calls</h2>
+          <p class="body-copy">
+            One framing call, four independent proposal calls, four critique calls, and one chair synthesis call.
+          </p>
+        </article>
+        <article class="workspace-section">
+          <p class="eyebrow">Local First</p>
+          <h2>Artifacts stay on disk</h2>
+          <p class="body-copy">
+            Conversations, prompt packets, role outputs, session JSON, and reports are written under
+            <code>data/sessions/</code>, which is ignored by git.
+          </p>
+        </article>
+      </section>
+
+      <section class="pipeline-map" aria-label="Pipeline diagram">
+        <article class="pipeline-card no-call">
+          <span>1</span>
+          <h2>User Message</h2>
+          <p>The user describes the architecture decision in chat.</p>
+          <small>No LLM call</small>
+        </article>
+        <article class="pipeline-card">
+          <span>2</span>
+          <h2>Framing</h2>
+          <p>Extract goals, constraints, assumptions, unknowns, and decision axes.</p>
+          <small>1 LLM call</small>
+        </article>
+        <article class="pipeline-card">
+          <span>3</span>
+          <h2>Independent Proposals</h2>
+          <p>Each engineer proposes without seeing the others.</p>
+          <small>4 LLM calls</small>
+        </article>
+        <article class="pipeline-card">
+          <span>4</span>
+          <h2>Cross-Critique</h2>
+          <p>Roles review other proposals and identify risks and ideas worth stealing.</p>
+          <small>4 LLM calls</small>
+        </article>
+        <article class="pipeline-card">
+          <span>5</span>
+          <h2>Chair Synthesis</h2>
+          <p>The chair recommends a path while preserving dissent and rejected alternatives.</p>
+          <small>1 LLM call</small>
+        </article>
+        <article class="pipeline-card no-call">
+          <span>6</span>
+          <h2>Artifacts</h2>
+          <p>Validate <code>session.json</code>, render <code>report.html</code>, update chat.</p>
+          <small>No LLM call</small>
+        </article>
+      </section>
+
+      <section class="workspace-section">
+        <p class="eyebrow">Configuration</p>
+        <h2>Generic model settings</h2>
+        <pre class="env-block"><code>AI_PROVIDER=openai
+AI_API_KEY=...
+AI_MODEL=gpt-5.5
+COUNCIL_RUN_MODE=full</code></pre>
+        <p class="body-copy">
+          These settings are intentionally generic. The council orchestration should not care which provider
+          executes the calls.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

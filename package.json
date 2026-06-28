@@ -1,0 +1,17 @@
+{
+  "name": "engineering-council",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A local-first LLM council for software architecture decisions, tradeoff analysis, and product-aware engineering design.",
+  "scripts": {
+    "council:prepare": "node src/cli/prepare-council.js",
+    "dev": "node src/server/app.js",
+    "report:render": "node src/cli/render-report.js",
+    "session:validate": "node src/cli/validate-session.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
