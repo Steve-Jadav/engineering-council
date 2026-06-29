@@ -13,146 +13,193 @@
         <a href="/how-it-works.html" aria-current="page">How It Works</a>
       </nav>
 
-      <section class="diagram-board" aria-label="Engineering Council architecture diagram">
+      <section class="diagram-board">
         <header class="diagram-header">
-          <div>
-            <p class="eyebrow">Architecture Pipeline</p>
-            <h1>How Engineering Council works</h1>
-          </div>
-          <p>The browser is only the interface. The local backend owns orchestration, model calls, progress streaming, and files on disk.</p>
+          <p class="eyebrow">Architecture Pipeline</p>
+          <h1>How Engineering Council works</h1>
+          <p>The browser is the interface. The local backend owns orchestration, prompt building, model calls, progress streaming, and writes every artifact to disk.</p>
         </header>
 
-        <div class="system-map" aria-label="System architecture flow">
-          <article class="system-box step-1">
-            <span>1</span>
-            <p class="column-label">Browser UI</p>
-            <h2>Decision Chat</h2>
-            <p>User enters a problem or pushback.</p>
-          </article>
-          <div class="flow-note flow-1">POST <code>/api/chat/stream</code></div>
-          <article class="system-box orchestrator-box step-2">
-            <span>2</span>
-            <p class="column-label">Local Backend</p>
-            <h2>Chat Endpoint</h2>
-            <p>Creates or resumes a local session and starts progress streaming.</p>
-          </article>
-          <div class="flow-note flow-2">session context</div>
-          <article class="system-box step-3">
-            <span>3</span>
-            <p class="column-label">Local Backend</p>
-            <h2>Council Orchestrator</h2>
-            <p>Builds prompts, preserves independent proposals, and controls rounds.</p>
-          </article>
-          <div class="flow-note flow-3">role prompts</div>
-          <article class="system-box model-box step-4">
-            <span>4</span>
-            <p class="column-label">Execution Boundary</p>
-            <h2>Model Client</h2>
-            <p>Generic adapter. Real API calls only happen after approval.</p>
-          </article>
-          <div class="flow-note flow-4">structured outputs</div>
-          <article class="system-box artifact-box step-5">
-            <span>5</span>
-            <p class="column-label">Local Disk</p>
-            <h2>Artifacts</h2>
-            <p><code>conversation.json</code>, prompts, outputs, <code>session.json</code>, and <code>report.html</code>.</p>
-          </article>
-          <div class="flow-note flow-5">progress + report</div>
-          <article class="system-box step-6">
-            <span>6</span>
-            <p class="column-label">Browser UI</p>
-            <h2>Live Result</h2>
-            <p>Chat receives status events, chair response, and report links.</p>
-          </article>
+        <section class="agent-arch" aria-label="Engineering Council architecture diagram">
+          <p class="agent-arch-eyebrow">Agent Architecture</p>
+          <svg class="agent-arch-svg" viewBox="0 0 820 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Live architecture flow">
+            <defs>
+              <style>
+                @keyframes ec-dash-flow { to { stroke-dashoffset: -20; } }
+                @keyframes ec-pulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.9; } }
+                @keyframes ec-dot-move {
+                  0%   { offset-distance: 0%;   opacity: 0; }
+                  10%  { opacity: 1; }
+                  90%  { opacity: 1; }
+                  100% { offset-distance: 100%; opacity: 0; }
+                }
+                .ec-wire {
+                  stroke: #c8cbd3;
+                  stroke-width: 1.5;
+                  fill: none;
+                  stroke-dasharray: 6 4;
+                  animation: ec-dash-flow 0.8s linear infinite;
+                }
+                .ec-glow { animation: ec-pulse 3s ease-in-out infinite; }
+                .ec-dot {
+                  fill: #6847c7;
+                  animation: ec-dot-move 3s ease-in-out infinite;
+                }
+                .ec-label {
+                  fill: #8a8e96;
+                  font: 500 9px ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+                  letter-spacing: 0.02em;
+                }
+                .ec-node-title {
+                  fill: #17181c;
+                  font: 600 11.5px ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+                }
+                .ec-node-title--hub { font-size: 13px; fill: #2a1d6b; }
+                .ec-node-sub {
+                  fill: #777b83;
+                  font: 500 9px ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+                }
+                .ec-node-sub--hub { fill: #4c3a96; font-size: 10px; }
+                .ec-live-label {
+                  fill: #b45309;
+                  font: 600 11px ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+                  letter-spacing: 0.02em;
+                }
+              </style>
 
-          <section class="rounds-panel">
-            <h2>Council rounds inside step 3</h2>
-            <ol>
-              <li>Frame the problem <code>1 call</code></li>
-              <li>Generate independent proposals <code>4 calls</code></li>
-              <li>Cross-critique proposals <code>4 calls</code></li>
-              <li>Chair synthesis <code>1 call</code></li>
-            </ol>
-          </section>
-        </div>
-      </section>
+              <filter id="ec-glow-filter" x="-50%" y="-50%" width="200%" height="200%">
+                <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
 
-      <section class="overview-grid">
-        <article class="workspace-section">
-          <p class="eyebrow">Default Mode</p>
-          <h2>Dry-run until approved</h2>
-          <p class="body-copy">
-            The app can prepare sessions, prompts, and progress events without spending tokens. A real run should
-            only happen after the user explicitly approves API usage.
-          </p>
-        </article>
-        <article class="workspace-section">
-          <p class="eyebrow">Expected Full Run</p>
-          <h2>10 LLM calls</h2>
-          <p class="body-copy">
-            One framing call, four independent proposal calls, four critique calls, and one chair synthesis call.
-          </p>
-        </article>
-        <article class="workspace-section">
-          <p class="eyebrow">Local First</p>
-          <h2>Artifacts stay on disk</h2>
-          <p class="body-copy">
-            Conversations, prompt packets, role outputs, session JSON, and reports are written under
-            <code>data/sessions/</code>, which is ignored by git.
-          </p>
-        </article>
-      </section>
+              <linearGradient id="ec-hub-grad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%"   stop-color="#ede8ff" />
+                <stop offset="100%" stop-color="#e0ecff" />
+              </linearGradient>
+            </defs>
 
-      <section class="pipeline-map" aria-label="Pipeline diagram">
-        <article class="pipeline-card no-call">
-          <span>1</span>
-          <h2>User Message</h2>
-          <p>The user describes the architecture decision in chat.</p>
-          <small>No LLM call</small>
-        </article>
-        <article class="pipeline-card">
-          <span>2</span>
-          <h2>Framing</h2>
-          <p>Extract goals, constraints, assumptions, unknowns, and decision axes.</p>
-          <small>1 LLM call</small>
-        </article>
-        <article class="pipeline-card">
-          <span>3</span>
-          <h2>Independent Proposals</h2>
-          <p>Each engineer proposes without seeing the others.</p>
-          <small>4 LLM calls</small>
-        </article>
-        <article class="pipeline-card">
-          <span>4</span>
-          <h2>Cross-Critique</h2>
-          <p>Roles review other proposals and identify risks and ideas worth stealing.</p>
-          <small>4 LLM calls</small>
-        </article>
-        <article class="pipeline-card">
-          <span>5</span>
-          <h2>Chair Synthesis</h2>
-          <p>The chair recommends a path while preserving dissent and rejected alternatives.</p>
-          <small>1 LLM call</small>
-        </article>
-        <article class="pipeline-card no-call">
-          <span>6</span>
-          <h2>Artifacts</h2>
-          <p>Validate <code>session.json</code>, render <code>report.html</code>, update chat.</p>
-          <small>No LLM call</small>
-        </article>
-      </section>
+            <!-- Wires (with flowing dots and labels) -->
+            <g>
+              <path class="ec-wire" d="M 200 69 C 255 69, 255 160, 310 160" style="animation-delay:0s" />
+              <circle class="ec-dot" r="3" style="offset-path: path('M 200 69 C 255 69, 255 160, 310 160'); animation-delay: 0s; animation-duration: 2.6s;" />
+              <text class="ec-label" x="255" y="108" text-anchor="middle">prompt</text>
+            </g>
+            <g>
+              <path class="ec-wire" d="M 200 157 C 255 157, 255 160, 310 160" style="animation-delay:0.12s" />
+              <circle class="ec-dot" r="3" style="offset-path: path('M 200 157 C 255 157, 255 160, 310 160'); animation-delay: 0.4s; animation-duration: 2.8s;" />
+              <text class="ec-label" x="255" y="151" text-anchor="middle">context</text>
+            </g>
+            <g>
+              <path class="ec-wire" d="M 200 245 C 255 245, 255 160, 310 160" style="animation-delay:0.24s" />
+              <circle class="ec-dot" r="3" style="offset-path: path('M 200 245 C 255 245, 255 160, 310 160'); animation-delay: 0.8s; animation-duration: 3s;" />
+              <text class="ec-label" x="255" y="205" text-anchor="middle">context</text>
+            </g>
+            <g>
+              <path class="ec-wire" d="M 510 160 C 560 160, 560 95, 610 95" style="animation-delay:0.36s" />
+              <circle class="ec-dot" r="3" style="offset-path: path('M 510 160 C 560 160, 560 95, 610 95'); animation-delay: 1.2s; animation-duration: 3.2s;" />
+              <text class="ec-label" x="560" y="121" text-anchor="middle">spawn</text>
+            </g>
+            <g>
+              <path class="ec-wire" d="M 510 160 C 560 160, 560 193, 610 193" style="animation-delay:0.48s" />
+              <circle class="ec-dot" r="3" style="offset-path: path('M 510 160 C 560 160, 560 193, 610 193'); animation-delay: 1.6s; animation-duration: 3.4s;" />
+              <text class="ec-label" x="560" y="172" text-anchor="middle">spawn</text>
+            </g>
+            <g>
+              <path class="ec-wire" d="M 695 124 C 695 212, 670 212, 670 300" style="animation-delay:0.6s" />
+              <circle class="ec-dot" r="3" style="offset-path: path('M 695 124 C 695 212, 670 212, 670 300'); animation-delay: 2s; animation-duration: 3.6s;" />
+              <text class="ec-label" x="710" y="216">output</text>
+            </g>
+            <g>
+              <path class="ec-wire" d="M 695 222 C 695 261, 670 261, 670 300" style="animation-delay:0.72s" />
+              <circle class="ec-dot" r="3" style="offset-path: path('M 695 222 C 695 261, 670 261, 670 300'); animation-delay: 2.4s; animation-duration: 3.8s;" />
+              <text class="ec-label" x="710" y="263">output</text>
+            </g>
+            <g>
+              <path class="ec-wire" d="M 580 329 C 510 329, 510 349, 440 349" style="animation-delay:0.84s" />
+              <circle class="ec-dot" r="3" style="offset-path: path('M 580 329 C 510 329, 510 349, 440 349'); animation-delay: 2.8s; animation-duration: 4s;" />
+              <text class="ec-label" x="510" y="332" text-anchor="middle">stream</text>
+            </g>
 
-      <section class="workspace-section">
-        <p class="eyebrow">Configuration</p>
-        <h2>Generic model settings</h2>
-        <pre class="env-block"><code>AI_PROVIDER=openai
-AI_API_KEY=...
-AI_MODEL=gpt-5.5
-COUNCIL_RUN_MODE=full</code></pre>
-        <p class="body-copy">
-          These settings are intentionally generic. The council orchestration should not care which provider
-          executes the calls.
-        </p>
+            <!-- Decision Chat (active) -->
+            <g>
+              <rect class="ec-glow" x="34" y="34" width="172" height="70" rx="13" fill="#7c5cff" opacity="0.16" filter="url(#ec-glow-filter)" />
+              <rect x="40" y="40" width="160" height="58" rx="9" fill="#ffffff" stroke="#7c5cff" stroke-width="1.6" />
+              <text class="ec-node-title" x="120" y="65" text-anchor="middle">Decision Chat</text>
+              <text class="ec-node-sub" x="120" y="82" text-anchor="middle">User prompt</text>
+            </g>
+
+            <!-- Problem Statement -->
+            <g>
+              <rect x="40" y="128" width="160" height="58" rx="9" fill="#ffffff" stroke="#14b8a6" stroke-width="1.2" />
+              <text class="ec-node-title" x="120" y="153" text-anchor="middle">Problem Statement</text>
+              <text class="ec-node-sub" x="120" y="170" text-anchor="middle">Markdown framing input</text>
+            </g>
+
+            <!-- Conversation History -->
+            <g>
+              <rect x="40" y="216" width="160" height="58" rx="9" fill="#ffffff" stroke="#ea580c" stroke-width="1.2" />
+              <text class="ec-node-title" x="120" y="241" text-anchor="middle">Conversation History</text>
+              <text class="ec-node-sub" x="120" y="258" text-anchor="middle">Prior turns + pushback</text>
+            </g>
+
+            <!-- Council Orchestrator (hub) -->
+            <g>
+              <rect class="ec-glow" x="304" y="120" width="212" height="80" rx="14" fill="#7c5cff" opacity="0.14" filter="url(#ec-glow-filter)" />
+              <rect x="310" y="126" width="200" height="68" rx="11" fill="url(#ec-hub-grad)" stroke="#6847c7" stroke-width="1.8" />
+              <text class="ec-node-title ec-node-title--hub" x="410" y="156" text-anchor="middle">Council Orchestrator</text>
+              <text class="ec-node-sub ec-node-sub--hub" x="410" y="175" text-anchor="middle">Framing + Synthesis · 2 calls</text>
+            </g>
+
+            <!-- Independent Proposals -->
+            <g>
+              <rect x="610" y="66" width="170" height="58" rx="9" fill="#ffffff" stroke="#8b5cf6" stroke-width="1.2" />
+              <text class="ec-node-title" x="695" y="91" text-anchor="middle">Independent Proposals</text>
+              <text class="ec-node-sub" x="695" y="108" text-anchor="middle">4 role-driven calls</text>
+            </g>
+
+            <!-- Cross-Critique -->
+            <g>
+              <rect x="610" y="164" width="170" height="58" rx="9" fill="#ffffff" stroke="#3b82f6" stroke-width="1.2" />
+              <text class="ec-node-title" x="695" y="189" text-anchor="middle">Cross-Critique</text>
+              <text class="ec-node-sub" x="695" y="206" text-anchor="middle">4 role-driven calls</text>
+            </g>
+
+            <!-- Session Artifacts -->
+            <g>
+              <rect x="580" y="300" width="180" height="58" rx="9" fill="#ffffff" stroke="#10b981" stroke-width="1.2" />
+              <text class="ec-node-title" x="670" y="325" text-anchor="middle">Session Artifacts</text>
+              <text class="ec-node-sub" x="670" y="342" text-anchor="middle">session.json, report.html</text>
+            </g>
+
+            <!-- Live Stream -->
+            <g>
+              <rect x="240" y="320" width="200" height="58" rx="9" fill="#ffffff" stroke="#f59e0b" stroke-width="1.2" />
+              <text class="ec-node-title" x="340" y="345" text-anchor="middle">Live Stream</text>
+              <text class="ec-node-sub" x="340" y="362" text-anchor="middle">Status events to browser</text>
+            </g>
+
+            <line x1="340" y1="380" x2="340" y2="394" stroke="#f59e0b" stroke-width="1.5" stroke-opacity="0.5" />
+            <text class="ec-live-label" x="340" y="408" text-anchor="middle">Live Output</text>
+          </svg>
+        </section>
+
+        <section class="arch-prose" aria-label="Architecture walkthrough">
+          <h2>Pipeline walkthrough</h2>
+          <p>The browser posts the user's problem to <code>/api/chat/stream</code>. The <strong>Council Orchestrator</strong> creates a session directory under <code>data/sessions/&lt;id&gt;/</code>, writes <code>input.md</code>, and opens a server-sent event stream back to the browser. It then runs four rounds against the generic <strong>Model Client</strong>:</p>
+          <ol>
+            <li><strong>Framing</strong> &mdash; 1 call. Extracts goals, constraints, and decision axes from the raw prompt.</li>
+            <li><strong>Independent Proposals</strong> &mdash; 4 parallel calls. Each role sees the framed problem and its own role spec only, never the other proposals. This is what preserves real diversity.</li>
+            <li><strong>Cross-Critique</strong> &mdash; 4 calls. Each role reviews the others' proposals for hidden assumptions and weak failure handling.</li>
+            <li><strong>Chair Synthesis</strong> &mdash; 1 call. The chair weighs proposals and critiques and produces a recommendation while keeping dissent and rejected alternatives visible.</li>
+          </ol>
+          <p>The orchestrator validates the resulting <code>session.json</code>, renders <code>report.html</code>, and writes both to disk. The browser receives progress events on the <strong>Live Stream</strong> throughout, then a final message with artifact links.</p>
+
+          <h2>Why everything is local</h2>
+          <p>Sessions, prompts, role outputs, <code>session.json</code>, and <code>report.html</code> all land under <code>data/sessions/&lt;id&gt;/</code>, which is gitignored. There is no database, no shared state, no auth. The <strong>Model Client</strong> is a generic adapter so the same pipeline can run against any chat-completion-style API by swapping the adapter &mdash; orchestration code does not change.</p>
+        </section>
       </section>
     </main>
   </body>

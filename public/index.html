@@ -11,8 +11,6 @@
       <nav class="rail" aria-label="Primary">
         <a class="rail-logo" href="/" aria-label="Engineering Council">EC</a>
         <a class="rail-button active" href="/" aria-label="Decision Chat">⌂</a>
-        <a class="rail-button" href="/how-it-works.html" aria-label="How It Works">⌘</a>
-        <button class="rail-button" type="button" aria-label="New session">+</button>
       </nav>
 
       <section class="chat-pane" aria-label="Council chat">
@@ -33,20 +31,19 @@
         <div class="messages" id="messages">
           <section class="welcome-panel" aria-label="Suggested architecture prompts">
             <p class="eyebrow">Decision Chat</p>
-            <h2>What architecture decision are we reviewing?</h2>
-            <p class="welcome-copy">Start with the problem, constraints, and what kind of tradeoff you want the council to pressure test.</p>
+            <h2>What architecture decision should the <span class="accent">council</span> review?</h2>
+            <p class="welcome-copy">Describe the decision, the constraints you're working under, and where you suspect the tradeoff lives.</p>
             <div class="prompt-grid">
-              <button type="button" class="prompt-card">Design a local-first sync architecture</button>
-              <button type="button" class="prompt-card">Review auth and billing boundaries</button>
-              <button type="button" class="prompt-card">Pressure test a queue design</button>
-              <button type="button" class="prompt-card">Simplify this for a solo developer</button>
+              <button type="button" class="prompt-card">Choose a sync strategy for an offline-first notes app backed by a single SaaS API.</button>
+              <button type="button" class="prompt-card">Decide whether to put long-running jobs behind a queue or run them inline in the request path.</button>
+              <button type="button" class="prompt-card">Should a monolith split along the billing boundary, or stay one service for now?</button>
             </div>
           </section>
 
           <article class="message assistant">
-            <div class="message-meta">Engineering Council · dry-run</div>
+            <div class="message-meta">Engineering Council</div>
             <div class="bubble">
-              <p>Describe the architecture decision you want help with. I will turn it into a local council workspace, preserve the conversation, and prepare independent prompts for each engineer.</p>
+              <p>Describe the architecture decision you want pressure tested. Each council role proposes independently, then critiques the others. The chair synthesizes a recommendation while keeping dissent and rejected alternatives visible.</p>
             </div>
           </article>
         </div>
@@ -64,12 +61,6 @@
       </section>
 
       <aside class="workspace-pane" aria-label="Council workspace">
-        <section class="workspace-section council-status">
-          <p class="eyebrow">Run Mode</p>
-          <h2>Dry-run protected</h2>
-          <p class="body-copy">Progress streams locally. Real API calls require explicit approval before they run.</p>
-        </section>
-
         <section class="workspace-section">
           <p class="eyebrow">Pipeline</p>
           <h2>Internal Council Run</h2>
